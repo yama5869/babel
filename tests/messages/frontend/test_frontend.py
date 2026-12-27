@@ -407,3 +407,20 @@ def test_pr_1121(tmp_path, monkeypatch, caplog, mapping_format):
     cmdinst.run()
     # If the custom extractor didn't run, we wouldn't see the cookie in there.
     assert CUSTOM_EXTRACTOR_COOKIE in pot_path.read_text()
+
+
+@pytest.mark.parametrize("directory", ["café", "日本語"])
+def test_mapping_cfg_is_read_as_utf8(tmp_path, monkeypatch, directory):
+    """
+    Test that a non-ASCII pattern in a .cfg mapping file matches,
+    even if the locale encoding is not UTF-8 (e.g. on Windows).
+    """
+    source_dir = tmp_path / directory
+    source_dir.mkdir()
+    (source_dir / "app.py").write_text("_('hello')", encoding="utf-8")
+    (tmp_path / "mapping.cfg").write_text(f"[python: {directory}/**.py]\n", encoding="utf-8")
+    pot_path = tmp_path / "output.pot"
+    monkeypatch.chdir(tmp_path)
+    cmdinst = configure_cli_command(f"extract . -o {shlex.quote(str(pot_path))} --mapping mapping.cfg")
+    cmdinst.run()
+    assert 'msgid "hello"' in pot_path.read_text(encoding="utf-8")

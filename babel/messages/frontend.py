@@ -698,7 +698,7 @@ class ExtractMessages(CommandMixin):
                         style=file_style,
                     )
             else:
-                with open(self.mapping_file) as fileobj:
+                with open(self.mapping_file, encoding="utf-8") as fileobj:
                     method_map, options_map = parse_mapping_cfg(
                         fileobj,
                         filename=self.mapping_file,
